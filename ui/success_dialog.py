@@ -90,10 +90,34 @@ class SuccessDialog(QDialog):
         layout.setContentsMargins(30, 10, 30, 10)
         layout.setSpacing(8)
         
+        close_layout = QHBoxLayout()
+        close_layout.addStretch()
+        
+        close_btn = QPushButton("✕")
+        close_btn.setCursor(QCursor(Qt.PointingHandCursor))
+        close_btn.setFixedSize(36, 36)
+        close_btn.setStyleSheet(f"""
+            QPushButton {{
+                background-color: rgba(255, 255, 255, 0.15);
+                color: {Colors.TEXT_LIGHT};
+                border: none;
+                border-radius: 18px;
+                font-size: 16px;
+                font-weight: 700;
+            }}
+            QPushButton:hover {{
+                background-color: rgba(255, 255, 255, 0.25);
+            }}
+        """)
+        close_btn.clicked.connect(self.accept)
+        close_layout.addWidget(close_btn)
+        
+        layout.addLayout(close_layout)
+        
         icon_label = QLabel("✨")
         icon_label.setStyleSheet(f"""
             QLabel {{
-                font-size: 40px;
+                font-size: 36px;
                 background: transparent;
             }}
         """)
@@ -103,7 +127,7 @@ class SuccessDialog(QDialog):
         title = QLabel("旅行清单生成成功！")
         title.setStyleSheet(f"""
             QLabel {{
-                font-size: 22px;
+                font-size: 20px;
                 font-weight: 800;
                 color: {Colors.TEXT_LIGHT};
                 background: transparent;

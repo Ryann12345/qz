@@ -1,13 +1,15 @@
 from PyQt5.QtWidgets import (
     QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, 
-    QSplitter, QStatusBar, QLabel, QFrame
+    QSplitter, QStatusBar, QLabel, QFrame, QStackedWidget,
+    QPushButton
 )
 from PyQt5.QtCore import Qt, QSize
-from PyQt5.QtGui import QFont
+from PyQt5.QtGui import QFont, QCursor
 
 from .styles import Colors, get_main_stylesheet
 from .left_panel import LeftPanel
 from .right_panel import RightPanel
+from .travel_plan_center import TravelPlanCenter
 from .travel_plan_dialog import TravelPlanDialog
 from .success_dialog import SuccessDialog
 from data.mock_data import COUNTRIES, get_country_info, get_visa_type_info
@@ -27,6 +29,7 @@ class MainWindow(QMainWindow):
         self.current_country = None
         self.current_visa_type = None
         self.user_data = load_all_data()
+        self.current_view = "browse"
         
         self.setup_ui()
         self.setup_connections()
@@ -50,10 +53,17 @@ class MainWindow(QMainWindow):
         self.left_panel = LeftPanel()
         content_splitter.addWidget(self.left_panel)
         
-        self.right_panel = RightPanel()
-        content_splitter.addWidget(self.right_panel)
+        self.right_stack = QStackedWidget()
         
-        content_splitter.setSizes([400, 1000])
+        self.right_panel = RightPanel()
+        self.right_stack.addWidget(self.right_panel)
+        
+        self.plan_center = TravelPlanCenter()
+        self.right_stack.addWidget(self.plan_center)
+        
+        content_splitter.addWidget(self.right_stack)
+        
+        content_splitter.setSizes([420, 980])
         
         main_layout.addWidget(content_splitter)
         
@@ -101,7 +111,69 @@ class MainWindow(QMainWindow):
         layout.addLayout(title_layout)
         layout.addStretch()
         
+        self.view_buttons_layout = QHBoxLayout()
+        self.view_buttons_layout.setSpacing(8)
+        
+        self.browse_btn = QPushButton("🔍 浏览签证")
+        self.browse_btn.setCursor(Qt.PointingHandCursor)
+        self.browse_btn.setMinimumHeight(40)
+        self.browse_btn.setCheckable(True)
+        self.browse_btn.setChecked(True)
+        
+        self.plans_btn = QPushButton("📋 我的计划")
+        self.plans_btn.setCursor(Qt.PointingHandCursor)
+        self.plans_btn.setMinimumHeight(40)
+        self.plans_btn.setCheckable(True)
+        
+        self.update_view_buttons_style()
+        
+        self.browse_btn.clicked.connect(self.switch_to_browse_view)
+        self.plans_btn.clicked.connect(self.switch_to_plans_view)
+        
+        self.view_buttons_layout.addWidget(self.browse_btn)
+        self.view_buttons_layout.addWidget(self.plans_btn)
+        
+        layout.addLayout(self.view_buttons_layout)
+        
         return header
+        
+    def update_view_buttons_style(self):
+        active_style = f"""
+            QPushButton {{
+                background-color: {Colors.PRIMARY};
+                color: {Colors.TEXT_LIGHT};
+                border: none;
+                border-radius: 10px;
+                padding: 10px 20px;
+                font-weight: 600;
+                font-size: 14px;
+            }}
+            QPushButton:hover {{
+                background-color: {Colors.PRIMARY_LIGHT};
+            }}
+        """
+        
+        inactive_style = f"""
+            QPushButton {{
+                background-color: {Colors.BG_SECONDARY};
+                color: {Colors.TEXT_SECONDARY};
+                border: none;
+                border-radius: 10px;
+                padding: 10px 20px;
+                font-weight: 500;
+                font-size: 14px;
+            }}
+            QPushButton:hover {{
+                background-color: {Colors.BG_TERTIARY};
+            }}
+        """
+        
+        if self.current_view == "browse":
+            self.browse_btn.setStyleSheet(active_style)
+            self.plans_btn.setStyleSheet(inactive_style)
+        else:
+            self.browse_btn.setStyleSheet(inactive_style)
+            self.plans_btn.setStyleSheet(active_style)
         
     def setup_connections(self):
         self.left_panel.country_selected.connect(self.on_country_selected)
@@ -111,6 +183,8 @@ class MainWindow(QMainWindow):
         
         self.right_panel.document_checked.connect(self.on_document_checked)
         self.right_panel.favorite_toggled.connect(self.on_favorite_toggled)
+        
+        self.plan_center.back_requested.connect(self.on_plan_center_back)
         
     def on_country_selected(self, country_code):
         self.current_country = country_code
@@ -198,6 +272,10 @@ class MainWindow(QMainWindow):
         self.left_panel.refresh_favorites()
         
     def update_status_bar(self):
+        if self.current_view == "plans":
+            self.status_bar.showMessage("旅行计划中心 - 管理您的所有签证申请计划")
+            return
+            
         if self.current_country and self.current_visa_type:
             country_info = get_country_info(self.current_country)
             visa_info = get_visa_type_info(self.current_country, self.current_visa_type)
@@ -214,3 +292,20 @@ class MainWindow(QMainWindow):
                 
                 msg = f"当前: {country_info['name']} - {visa_info['name']} | 材料进度: {completed}/{len(docs)}"
                 self.status_bar.showMessage(msg)
+                
+    def switch_to_browse_view(self):
+        self.current_view = "browse"
+        self.update_view_buttons_style()
+        self.right_stack.setCurrentWidget(self.right_panel)
+        self.update_right_panel()
+        self.update_status_bar()
+        
+    def switch_to_plans_view(self):
+        self.current_view = "plans"
+        self.update_view_buttons_style()
+        self.right_stack.setCurrentWidget(self.plan_center)
+        self.plan_center.refresh_plan_list()
+        self.update_status_bar()
+        
+    def on_plan_center_back(self):
+        self.switch_to_browse_view()

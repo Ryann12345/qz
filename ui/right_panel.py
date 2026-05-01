@@ -45,8 +45,8 @@ class RightPanel(QWidget):
         
         self.content_widget = QWidget()
         self.content_layout = QVBoxLayout(self.content_widget)
-        self.content_layout.setContentsMargins(30, 30, 30, 30)
-        self.content_layout.setSpacing(24)
+        self.content_layout.setContentsMargins(40, 40, 40, 40)
+        self.content_layout.setSpacing(32)
         
         self.show_placeholder()
         
@@ -429,17 +429,18 @@ class RightPanel(QWidget):
         progress_bar.setMaximum(len(docs))
         progress_bar.setValue(completed)
         progress_bar.setTextVisible(False)
-        progress_bar.setFixedHeight(8)
-        progress_bar.setFixedWidth(200)
+        progress_bar.setFixedHeight(10)
+        progress_bar.setFixedWidth(250)
         progress_bar.setStyleSheet(f"""
             QProgressBar {{
                 background-color: {Colors.BG_TERTIARY};
-                border-radius: 4px;
+                border-radius: 5px;
                 border: none;
             }}
             QProgressBar::chunk {{
-                background-color: {Colors.SUCCESS};
-                border-radius: 4px;
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                    stop:0 {Colors.PRIMARY}, stop:1 {Colors.PRIMARY_LIGHT});
+                border-radius: 5px;
             }}
         """)
         progress_layout.addWidget(progress_bar)

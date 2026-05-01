@@ -34,8 +34,8 @@ class LeftPanel(QWidget):
         
     def setup_ui(self):
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(20, 20, 20, 20)
-        layout.setSpacing(20)
+        layout.setContentsMargins(24, 24, 24, 24)
+        layout.setSpacing(28)
         
         self.setStyleSheet(f"""
             QWidget {{
@@ -374,19 +374,20 @@ class LeftPanel(QWidget):
                     background-color: {Colors.BG_SECONDARY};
                     color: {Colors.TEXT_PRIMARY};
                     border: 2px solid transparent;
-                    border-radius: 10px;
-                    padding: 10px 16px;
+                    border-radius: 12px;
+                    padding: 14px 18px;
                     font-weight: 500;
                     font-size: 14px;
                     text-align: left;
                 }}
                 QPushButton:checked {{
-                    background-color: {Colors.PRIMARY + "15"};
+                    background-color: {Colors.PRIMARY};
                     border-color: {Colors.PRIMARY};
-                    color: {Colors.PRIMARY};
+                    color: {Colors.TEXT_LIGHT};
                 }}
                 QPushButton:hover:!checked {{
                     background-color: {Colors.BG_TERTIARY};
+                    border-color: {Colors.BORDER_MEDIUM};
                 }}
             """)
             country_btn.clicked.connect(lambda checked, c=country_code: self.on_country_clicked(c))
@@ -433,16 +434,21 @@ class LeftPanel(QWidget):
                     background-color: {Colors.BG_SECONDARY};
                     color: {Colors.TEXT_PRIMARY};
                     border: 2px solid transparent;
-                    border-radius: 10px;
-                    padding: 12px 16px;
+                    border-radius: 12px;
+                    padding: 16px 18px;
                     text-align: left;
                 }}
                 QPushButton:checked {{
-                    background-color: {Colors.PRIMARY + "15"};
+                    background-color: {Colors.PRIMARY};
                     border-color: {Colors.PRIMARY};
+                    color: {Colors.TEXT_LIGHT};
+                }}
+                QPushButton:checked QLabel {{
+                    color: {Colors.TEXT_LIGHT};
                 }}
                 QPushButton:hover:!checked {{
                     background-color: {Colors.BG_TERTIARY};
+                    border-color: {Colors.BORDER_MEDIUM};
                 }}
             """)
             

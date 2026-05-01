@@ -114,7 +114,7 @@ class TravelPlanDialog(QDialog):
         """)
         
         layout = QHBoxLayout(frame)
-        layout.setContentsMargins(30, 0, 30, 0)
+        layout.setContentsMargins(24, 0, 24, 0)
         layout.setSpacing(16)
         
         flag_label = QLabel(self.country_info["flag"])
@@ -152,6 +152,25 @@ class TravelPlanDialog(QDialog):
         
         layout.addLayout(info_layout)
         layout.addStretch()
+        
+        close_btn = QPushButton("✕")
+        close_btn.setCursor(QCursor(Qt.PointingHandCursor))
+        close_btn.setFixedSize(36, 36)
+        close_btn.setStyleSheet(f"""
+            QPushButton {{
+                background-color: rgba(255, 255, 255, 0.15);
+                color: {Colors.TEXT_LIGHT};
+                border: none;
+                border-radius: 18px;
+                font-size: 16px;
+                font-weight: 700;
+            }}
+            QPushButton:hover {{
+                background-color: rgba(255, 255, 255, 0.25);
+            }}
+        """)
+        close_btn.clicked.connect(self.reject)
+        layout.addWidget(close_btn)
         
         return frame
         
