@@ -111,6 +111,67 @@ def get_travel_plan(plan_id):
     plans = load_travel_plans()
     return plans.get(plan_id)
 
+PLAN_PROGRESS_FILE = STORAGE_DIR / "plan_progress.json"
+
+def load_plan_progress():
+    return load_json(PLAN_PROGRESS_FILE, {})
+
+def save_plan_progress(progress):
+    return save_json(PLAN_PROGRESS_FILE, progress)
+
+def get_plan_document_progress(plan_id):
+    progress = load_plan_progress()
+    return progress.get(plan_id, {})
+
+def update_plan_document_progress(plan_id, doc_id, status):
+    progress = load_plan_progress()
+    if plan_id not in progress:
+        progress[plan_id] = {}
+    progress[plan_id][doc_id] = {
+        "status": status,
+        "updated_at": datetime.now().isoformat()
+    }
+    save_plan_progress(progress)
+    return True
+
+def get_all_travel_plans():
+    plans = load_travel_plans()
+    result = []
+    for plan_id, plan_data in plans.items():
+        progress = get_plan_document_progress(plan_id)
+        docs = plan_data.get("documents", [])
+        completed = 0
+        for doc in docs:
+            doc_id = doc["id"]
+            if doc_id in progress and progress[doc_id].get("status") == "completed":
+                completed += 1
+        
+        result.append({
+            "plan_id": plan_id,
+            "country": plan_data.get("country"),
+            "visa_type": plan_data.get("visa_type"),
+            "travel_info": plan_data.get("travel_info", {}),
+            "total_docs": len(docs),
+            "completed_docs": completed,
+            "created_at": plan_data.get("created_at"),
+            "progress": progress
+        })
+    result.sort(key=lambda x: x.get("created_at", ""), reverse=True)
+    return result
+
+def delete_travel_plan(plan_id):
+    plans = load_travel_plans()
+    if plan_id in plans:
+        del plans[plan_id]
+        save_travel_plans(plans)
+    
+    progress = load_plan_progress()
+    if plan_id in progress:
+        del progress[plan_id]
+        save_plan_progress(progress)
+    
+    return True
+
 def generate_checklist(plan_id, country_code, visa_type_code, travel_info):
     from data.mock_data import get_visa_type_info
     
