@@ -40,20 +40,21 @@ def get_main_stylesheet():
     
     QScrollBar:vertical {{
         background-color: {Colors.BG_SECONDARY};
-        width: 8px;
-        border-radius: 4px;
+        width: 10px;
+        border-radius: 5px;
         margin: 0px;
+        padding: 2px;
     }}
     
     QScrollBar::handle:vertical {{
         background-color: {Colors.BORDER_MEDIUM};
-        border-radius: 4px;
-        min-height: 30px;
+        border-radius: 5px;
+        min-height: 40px;
         margin: 2px;
     }}
     
     QScrollBar::handle:vertical:hover {{
-        background-color: {Colors.BORDER_DARK};
+        background-color: {Colors.PRIMARY};
     }}
     
     QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{
