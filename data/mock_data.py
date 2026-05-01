@@ -338,11 +338,73 @@ COUNTRIES = {
                 ]
             }
         }
+    },
+    "thailand": {
+        "name": "泰国",
+        "flag": "🇹🇭",
+        "continent": "亚洲",
+        "visa_types": {
+            "tourist": {
+                "name": "旅游签证",
+                "description": "单次旅游签证",
+                "processing_days": 5,
+                "validity_days": 90,
+                "stay_days": 60,
+                "required_documents": [
+                    {"id": "doc1", "name": "护照原件", "status": "pending", "category": "基础材料", "notes": "有效期6个月以上，空白页1页以上"},
+                    {"id": "doc2", "name": "照片2张", "status": "pending", "category": "基础材料", "notes": "35mm×45mm白底，近6个月内"},
+                    {"id": "doc3", "name": "申请表", "status": "pending", "category": "申请材料", "notes": "填写完整并签名"},
+                    {"id": "doc4", "name": "在职证明", "status": "pending", "category": "工作材料", "notes": "公司抬头，职位，收入"},
+                    {"id": "doc5", "name": "存款证明", "status": "pending", "category": "财务材料", "notes": "1万元以上，冻结3个月"},
+                    {"id": "doc6", "name": "机票酒店预订单", "status": "pending", "category": "行程材料", "notes": "往返机票+全程酒店"},
+                ],
+                "timeline": [
+                    {"id": "tl1", "title": "准备材料", "date_offset": -14, "status": "upcoming", "description": "准备所有申请材料"},
+                    {"id": "tl2", "title": "预约递交", "date_offset": -10, "status": "upcoming", "description": "在线预约或直接递交"},
+                    {"id": "tl3", "title": "递交材料", "date_offset": -7, "status": "upcoming", "description": "到签证中心递交"},
+                    {"id": "tl4", "title": "使馆审核", "date_offset": -5, "status": "upcoming", "description": "使馆审核申请"},
+                    {"id": "tl5", "title": "出签", "date_offset": 0, "status": "upcoming", "description": "领取签证"},
+                ],
+                "costs": [
+                    {"id": "cost1", "name": "签证费", "amount": 230, "currency": "CNY", "category": "官方费用", "description": "单次旅游签证费"},
+                    {"id": "cost2", "name": "服务费", "amount": 120, "currency": "CNY", "category": "服务费用", "description": "签证中心服务费"},
+                    {"id": "cost3", "name": "保险费", "amount": 50, "currency": "CNY", "category": "推荐费用", "description": "旅行保险"},
+                ],
+                "risks": [
+                    {"id": "risk1", "level": "low", "title": "拒签风险", "description": "泰国签证整体通过率较高", "mitigation": "材料真实完整即可"},
+                    {"id": "risk2", "level": "medium", "title": "落地签排队", "description": "落地签高峰期可能排队很久", "mitigation": "建议提前办理贴纸签或电子签"},
+                ]
+            },
+            "evisa": {
+                "name": "电子签证",
+                "description": "泰国电子签证",
+                "processing_days": 3,
+                "validity_days": 90,
+                "stay_days": 30,
+                "required_documents": [
+                    {"id": "doc1", "name": "护照扫描件", "status": "pending", "category": "基础材料", "notes": "有效期6个月以上"},
+                    {"id": "doc2", "name": "电子照片", "status": "pending", "category": "基础材料", "notes": "4x6cm白底电子照"},
+                    {"id": "doc3", "name": "机票预订单", "status": "pending", "category": "行程材料", "notes": "往返机票"},
+                    {"id": "doc4", "name": "酒店预订单", "status": "pending", "category": "行程材料", "notes": "全程酒店"},
+                ],
+                "timeline": [
+                    {"id": "tl1", "title": "在线申请", "date_offset": -7, "status": "upcoming", "description": "泰国电子签官网申请"},
+                    {"id": "tl2", "title": "等待审核", "date_offset": -5, "status": "upcoming", "description": "使馆审核"},
+                    {"id": "tl3", "title": "出签", "date_offset": 0, "status": "upcoming", "description": "收到电子签邮件"},
+                ],
+                "costs": [
+                    {"id": "cost1", "name": "签证费", "amount": 400, "currency": "CNY", "category": "官方费用", "description": "电子签证费"},
+                ],
+                "risks": [
+                    {"id": "risk1", "level": "low", "title": "审核时间", "description": "电子签审核时间可能波动", "mitigation": "提前2周申请"},
+                ]
+            }
+        }
     }
 }
 
 CONTINENTS = {
-    "亚洲": ["japan", "korea", "singapore"],
+    "亚洲": ["japan", "korea", "singapore", "thailand"],
     "欧洲": ["uk", "germany", "france"],
     "北美洲": ["usa"],
     "大洋洲": ["australia"],

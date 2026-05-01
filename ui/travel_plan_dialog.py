@@ -2,12 +2,12 @@ from PyQt5.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QLineEdit, QDateEdit, QSpinBox, QComboBox, QFrame,
     QScrollArea, QWidget, QCheckBox, QGroupBox, QTextEdit,
-    QButtonGroup, QRadioButton, QGridLayout
+    QButtonGroup, QRadioButton, QGridLayout, QMessageBox
 )
 from PyQt5.QtCore import Qt, QDate
 from PyQt5.QtGui import QFont, QCursor, QIntValidator
 
-from .styles import Colors, get_secondary_button_stylesheet
+from .styles import Colors
 
 
 class TravelPlanDialog(QDialog):
@@ -19,10 +19,11 @@ class TravelPlanDialog(QDialog):
         self.visa_info = visa_info
         
         self.setWindowTitle("创建旅行计划")
-        self.setMinimumSize(600, 700)
+        self.setMinimumSize(600, 750)
         self.setModal(True)
         
         self.setup_ui()
+        self.setup_connections()
         
     def setup_ui(self):
         main_layout = QVBoxLayout(self)
@@ -39,6 +40,23 @@ class TravelPlanDialog(QDialog):
             QScrollArea {{
                 border: none;
                 background-color: {Colors.BG_SECONDARY};
+            }}
+            QScrollBar:vertical {{
+                background-color: {Colors.BG_SECONDARY};
+                width: 8px;
+                border-radius: 4px;
+            }}
+            QScrollBar::handle:vertical {{
+                background-color: {Colors.BORDER_MEDIUM};
+                border-radius: 4px;
+                min-height: 30px;
+                margin: 2px;
+            }}
+            QScrollBar::handle:vertical:hover {{
+                background-color: {Colors.BORDER_DARK};
+            }}
+            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{
+                height: 0px;
             }}
         """)
         
@@ -59,6 +77,21 @@ class TravelPlanDialog(QDialog):
         notes_group = self.create_notes_group()
         content_layout.addWidget(notes_group)
         
+        self.error_label = QLabel("")
+        self.error_label.setStyleSheet(f"""
+            QLabel {{
+                font-size: 13px;
+                color: {Colors.DANGER};
+                background-color: {Colors.DANGER}15;
+                padding: 10px 14px;
+                border-radius: 8px;
+                border: 1px solid {Colors.DANGER}40;
+            }}
+        """)
+        self.error_label.setVisible(False)
+        self.error_label.setWordWrap(True)
+        content_layout.addWidget(self.error_label)
+        
         content_layout.addStretch()
         
         scroll.setWidget(content_widget)
@@ -66,6 +99,9 @@ class TravelPlanDialog(QDialog):
         
         footer = self.create_footer()
         main_layout.addWidget(footer)
+        
+    def setup_connections(self):
+        self.departure_date.dateChanged.connect(self.on_departure_date_changed)
         
     def create_header(self):
         frame = QFrame()
@@ -78,7 +114,7 @@ class TravelPlanDialog(QDialog):
         """)
         
         layout = QHBoxLayout(frame)
-        layout.setContentsMargins(30, 0, 30, 0)
+        layout.setContentsMargins(24, 0, 24, 0)
         layout.setSpacing(16)
         
         flag_label = QLabel(self.country_info["flag"])
@@ -116,6 +152,25 @@ class TravelPlanDialog(QDialog):
         
         layout.addLayout(info_layout)
         layout.addStretch()
+        
+        close_btn = QPushButton("✕")
+        close_btn.setCursor(QCursor(Qt.PointingHandCursor))
+        close_btn.setFixedSize(36, 36)
+        close_btn.setStyleSheet(f"""
+            QPushButton {{
+                background-color: rgba(255, 255, 255, 0.15);
+                color: {Colors.TEXT_LIGHT};
+                border: none;
+                border-radius: 18px;
+                font-size: 16px;
+                font-weight: 700;
+            }}
+            QPushButton:hover {{
+                background-color: rgba(255, 255, 255, 0.25);
+            }}
+        """)
+        close_btn.clicked.connect(self.reject)
+        layout.addWidget(close_btn)
         
         return frame
         
@@ -190,7 +245,7 @@ class TravelPlanDialog(QDialog):
         layout.addWidget(passport_label, row, 0)
         
         self.passport_edit = QLineEdit()
-        self.passport_edit.setPlaceholderText("如: E12345678")
+        self.passport_edit.setPlaceholderText("如: E12345678（可选）")
         self.passport_edit.setMinimumHeight(44)
         self.passport_edit.setStyleSheet(f"""
             QLineEdit {{
@@ -220,7 +275,7 @@ class TravelPlanDialog(QDialog):
         layout.addWidget(contact_label, row, 0)
         
         self.contact_edit = QLineEdit()
-        self.contact_edit.setPlaceholderText("请输入联系电话")
+        self.contact_edit.setPlaceholderText("请输入联系电话（可选）")
         self.contact_edit.setValidator(QIntValidator())
         self.contact_edit.setMinimumHeight(44)
         self.contact_edit.setStyleSheet(f"""
@@ -282,7 +337,7 @@ class TravelPlanDialog(QDialog):
         self.departure_date = QDateEdit()
         self.departure_date.setCalendarPopup(True)
         self.departure_date.setDate(today.addDays(30))
-        self.departure_date.setMinimumDate(today.addDays(7))
+        self.departure_date.setMinimumDate(today.addDays(1))
         self.departure_date.setDisplayFormat("yyyy-MM-dd")
         self.departure_date.setMinimumHeight(44)
         self.departure_date.setStyleSheet(f"""
@@ -295,6 +350,30 @@ class TravelPlanDialog(QDialog):
             }}
             QDateEdit:focus {{
                 border-color: {Colors.PRIMARY};
+            }}
+            QCalendarWidget QWidget {{
+                background-color: {Colors.BG_PRIMARY};
+                color: {Colors.TEXT_PRIMARY};
+            }}
+            QCalendarWidget QToolButton {{
+                background-color: {Colors.PRIMARY};
+                color: {Colors.TEXT_LIGHT};
+                border: none;
+                border-radius: 4px;
+                padding: 5px;
+                font-weight: 600;
+            }}
+            QCalendarWidget QToolButton:hover {{
+                background-color: {Colors.PRIMARY_LIGHT};
+            }}
+            QCalendarWidget QMenu {{
+                background-color: {Colors.BG_PRIMARY};
+                color: {Colors.TEXT_PRIMARY};
+            }}
+            QCalendarWidget QTableView {{
+                selection-background-color: {Colors.PRIMARY};
+                selection-color: {Colors.TEXT_LIGHT};
+                gridline-color: {Colors.BORDER_LIGHT};
             }}
         """)
         layout.addWidget(self.departure_date, 0, 1)
@@ -313,7 +392,7 @@ class TravelPlanDialog(QDialog):
         self.return_date = QDateEdit()
         self.return_date.setCalendarPopup(True)
         self.return_date.setDate(today.addDays(45))
-        self.return_date.setMinimumDate(today.addDays(10))
+        self.return_date.setMinimumDate(today.addDays(2))
         self.return_date.setDisplayFormat("yyyy-MM-dd")
         self.return_date.setMinimumHeight(44)
         self.return_date.setStyleSheet(f"""
@@ -326,6 +405,30 @@ class TravelPlanDialog(QDialog):
             }}
             QDateEdit:focus {{
                 border-color: {Colors.PRIMARY};
+            }}
+            QCalendarWidget QWidget {{
+                background-color: {Colors.BG_PRIMARY};
+                color: {Colors.TEXT_PRIMARY};
+            }}
+            QCalendarWidget QToolButton {{
+                background-color: {Colors.PRIMARY};
+                color: {Colors.TEXT_LIGHT};
+                border: none;
+                border-radius: 4px;
+                padding: 5px;
+                font-weight: 600;
+            }}
+            QCalendarWidget QToolButton:hover {{
+                background-color: {Colors.PRIMARY_LIGHT};
+            }}
+            QCalendarWidget QMenu {{
+                background-color: {Colors.BG_PRIMARY};
+                color: {Colors.TEXT_PRIMARY};
+            }}
+            QCalendarWidget QTableView {{
+                selection-background-color: {Colors.PRIMARY};
+                selection-color: {Colors.TEXT_LIGHT};
+                gridline-color: {Colors.BORDER_LIGHT};
             }}
         """)
         layout.addWidget(self.return_date, 1, 1)
@@ -357,6 +460,30 @@ class TravelPlanDialog(QDialog):
             }}
             QDateEdit:focus {{
                 border-color: {Colors.PRIMARY};
+            }}
+            QCalendarWidget QWidget {{
+                background-color: {Colors.BG_PRIMARY};
+                color: {Colors.TEXT_PRIMARY};
+            }}
+            QCalendarWidget QToolButton {{
+                background-color: {Colors.PRIMARY};
+                color: {Colors.TEXT_LIGHT};
+                border: none;
+                border-radius: 4px;
+                padding: 5px;
+                font-weight: 600;
+            }}
+            QCalendarWidget QToolButton:hover {{
+                background-color: {Colors.PRIMARY_LIGHT};
+            }}
+            QCalendarWidget QMenu {{
+                background-color: {Colors.BG_PRIMARY};
+                color: {Colors.TEXT_PRIMARY};
+            }}
+            QCalendarWidget QTableView {{
+                selection-background-color: {Colors.PRIMARY};
+                selection-color: {Colors.TEXT_LIGHT};
+                gridline-color: {Colors.BORDER_LIGHT};
             }}
         """)
         layout.addWidget(self.submit_date, 2, 1)
@@ -631,6 +758,35 @@ class TravelPlanDialog(QDialog):
         
         return frame
         
+    def on_departure_date_changed(self, new_date):
+        min_return_date = new_date.addDays(1)
+        current_return = self.return_date.date()
+        if current_return < min_return_date:
+            self.return_date.setDate(min_return_date)
+        self.return_date.setMinimumDate(min_return_date)
+        
+    def show_error(self, message):
+        self.error_label.setText(message)
+        self.error_label.setVisible(True)
+        
+    def hide_error(self):
+        self.error_label.setVisible(False)
+        
+    def validate_dates(self):
+        departure = self.departure_date.date()
+        return_date = self.return_date.date()
+        
+        if return_date <= departure:
+            self.show_error("❌ 返回日期必须晚于出发日期")
+            return False
+            
+        submit = self.submit_date.date()
+        if submit >= departure:
+            self.show_error("❌ 提交申请日期必须早于出发日期")
+            return False
+            
+        return True
+        
     def get_travel_info(self):
         checked_button = self.travel_type_group.checkedButton()
         travel_type = checked_button.text() if checked_button else "个人旅游"
@@ -648,9 +804,15 @@ class TravelPlanDialog(QDialog):
         }
         
     def on_confirm(self):
+        self.hide_error()
+        
         applicant_name = self.applicant_name_edit.text().strip()
         if not applicant_name:
+            self.show_error("❌ 请输入申请人姓名")
             self.applicant_name_edit.setFocus()
+            return
+            
+        if not self.validate_dates():
             return
             
         self.accept()

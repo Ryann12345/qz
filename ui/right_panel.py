@@ -45,17 +45,34 @@ class RightPanel(QWidget):
         
         self.content_widget = QWidget()
         self.content_layout = QVBoxLayout(self.content_widget)
-        self.content_layout.setContentsMargins(30, 30, 30, 30)
-        self.content_layout.setSpacing(24)
+        self.content_layout.setContentsMargins(40, 40, 40, 40)
+        self.content_layout.setSpacing(32)
         
         self.show_placeholder()
         
         self.scroll.setWidget(self.content_widget)
         layout.addWidget(self.scroll)
         
+    def clear_content_layout(self):
+        while self.content_layout.count():
+            item = self.content_layout.takeAt(0)
+            if item.widget():
+                item.widget().setParent(None)
+            elif item.layout():
+                self.clear_sub_layout(item.layout())
+            del item
+    
+    def clear_sub_layout(self, layout):
+        while layout.count():
+            item = layout.takeAt(0)
+            if item.widget():
+                item.widget().setParent(None)
+            elif item.layout():
+                self.clear_sub_layout(item.layout())
+            del item
+        
     def show_placeholder(self):
-        for i in reversed(range(self.content_layout.count())):
-            self.content_layout.itemAt(i).widget().setParent(None)
+        self.clear_content_layout()
         
         placeholder_container = QWidget()
         placeholder_layout = QVBoxLayout(placeholder_container)
@@ -106,9 +123,9 @@ class RightPanel(QWidget):
         self.current_country = country_code
         self.current_visa_type = visa_type_code
         self.is_favorite = is_favorite
+        self.doc_progress = doc_progress
         
-        for i in reversed(range(self.content_layout.count())):
-            self.content_layout.itemAt(i).widget().setParent(None)
+        self.clear_content_layout()
         
         header = self.create_header_section(country_info, visa_info)
         self.content_layout.addWidget(header)
@@ -412,17 +429,18 @@ class RightPanel(QWidget):
         progress_bar.setMaximum(len(docs))
         progress_bar.setValue(completed)
         progress_bar.setTextVisible(False)
-        progress_bar.setFixedHeight(8)
-        progress_bar.setFixedWidth(200)
+        progress_bar.setFixedHeight(10)
+        progress_bar.setFixedWidth(250)
         progress_bar.setStyleSheet(f"""
             QProgressBar {{
                 background-color: {Colors.BG_TERTIARY};
-                border-radius: 4px;
+                border-radius: 5px;
                 border: none;
             }}
             QProgressBar::chunk {{
-                background-color: {Colors.SUCCESS};
-                border-radius: 4px;
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                    stop:0 {Colors.PRIMARY}, stop:1 {Colors.PRIMARY_LIGHT});
+                border-radius: 5px;
             }}
         """)
         progress_layout.addWidget(progress_bar)
