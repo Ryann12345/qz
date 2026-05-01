@@ -279,14 +279,14 @@ class TravelPlanCenter(QWidget):
         risks = visa_info.get("risks", [])
         high_risk = any(r.get("level") == "high" for r in risks)
         medium_risk = any(r.get("level") == "medium" for r in risks)
+        low_risk = any(r.get("level") == "low" for r in risks)
         
         total = plan["total_docs"]
         completed = plan["completed_docs"]
         progress_percent = int((completed / total * 100) if total > 0 else 0)
         
         frame = QFrame()
-        frame.setCursor(QCursor(Qt.PointingHandCursor))
-        frame.setMinimumHeight(160)
+        frame.setMinimumHeight(140)
         frame.setStyleSheet(f"""
             QFrame {{
                 background-color: {Colors.BG_PRIMARY};
@@ -294,41 +294,41 @@ class TravelPlanCenter(QWidget):
                 border: 1px solid {Colors.BORDER_LIGHT};
             }}
             QFrame:hover {{
-                border-color: {Colors.PRIMARY};
+                border-color: {Colors.BORDER_MEDIUM};
             }}
         """)
         
         shadow = QGraphicsDropShadowEffect()
-        shadow.setBlurRadius(20)
-        shadow.setColor(QColor(0, 0, 0, 15))
+        shadow.setBlurRadius(16)
+        shadow.setColor(QColor(0, 0, 0, 8))
         shadow.setOffset(QPoint(0, 2))
         frame.setGraphicsEffect(shadow)
         
         layout = QVBoxLayout(frame)
-        layout.setContentsMargins(28, 24, 28, 24)
-        layout.setSpacing(20)
+        layout.setContentsMargins(24, 20, 24, 20)
+        layout.setSpacing(16)
         
         top_row = QHBoxLayout()
-        top_row.setSpacing(20)
+        top_row.setSpacing(16)
         
         flag_label = QLabel(country_info["flag"])
         flag_label.setStyleSheet(f"""
             QLabel {{
-                font-size: 48px;
+                font-size: 42px;
                 background: transparent;
             }}
         """)
         top_row.addWidget(flag_label)
         
         info_layout = QVBoxLayout()
-        info_layout.setSpacing(8)
+        info_layout.setSpacing(6)
         
         title_row = QHBoxLayout()
         
         country_name = QLabel(f"{country_info['name']} · {visa_info['name']}")
         country_name.setStyleSheet(f"""
             QLabel {{
-                font-size: 18px;
+                font-size: 17px;
                 font-weight: 700;
                 color: {Colors.TEXT_PRIMARY};
                 background: transparent;
@@ -344,9 +344,9 @@ class TravelPlanCenter(QWidget):
                     font-size: 13px;
                     color: {Colors.TEXT_MUTED};
                     background: transparent;
-                    padding: 4px 12px;
+                    padding: 4px 10px;
                     background-color: {Colors.BG_SECONDARY};
-                    border-radius: 6px;
+                    border-radius: 14px;
                 }}
             """)
             title_row.addWidget(applicant_label)
@@ -355,45 +355,43 @@ class TravelPlanCenter(QWidget):
         info_layout.addLayout(title_row)
         
         meta_row = QHBoxLayout()
-        meta_row.setSpacing(20)
+        meta_row.setSpacing(16)
         
         departure = plan["travel_info"].get("departure_date", "")
         if departure:
-            date_label = QLabel(f"📅 出发: {departure}")
+            date_label = QLabel(f"出发日期: {departure}")
             date_label.setStyleSheet(f"""
                 QLabel {{
-                    font-size: 14px;
+                    font-size: 13px;
                     color: {Colors.TEXT_SECONDARY};
                     background: transparent;
                 }}
             """)
             meta_row.addWidget(date_label)
         
+        risk_text = ""
+        risk_color = ""
         if high_risk:
-            risk_label = QLabel("🔴 高风险注意")
-            risk_label.setStyleSheet(f"""
-                QLabel {{
-                    font-size: 13px;
-                    font-weight: 600;
-                    color: {Colors.DANGER};
-                    background: transparent;
-                    padding: 4px 12px;
-                    background-color: {Colors.DANGER}15;
-                    border-radius: 6px;
-                }}
-            """)
-            meta_row.addWidget(risk_label)
+            risk_text = "高风险提示"
+            risk_color = Colors.DANGER
         elif medium_risk:
-            risk_label = QLabel("🟡 中风险注意")
+            risk_text = "中风险提示"
+            risk_color = Colors.WARNING
+        elif low_risk:
+            risk_text = "低风险提示"
+            risk_color = Colors.INFO
+            
+        if risk_text:
+            risk_label = QLabel(risk_text)
             risk_label.setStyleSheet(f"""
                 QLabel {{
-                    font-size: 13px;
+                    font-size: 12px;
                     font-weight: 600;
-                    color: {Colors.WARNING};
+                    color: {risk_color};
                     background: transparent;
                     padding: 4px 12px;
-                    background-color: {Colors.WARNING}15;
-                    border-radius: 6px;
+                    background-color: {risk_color}12;
+                    border-radius: 4px;
                 }}
             """)
             meta_row.addWidget(risk_label)
@@ -405,45 +403,34 @@ class TravelPlanCenter(QWidget):
         layout.addLayout(top_row)
         
         progress_row = QHBoxLayout()
-        progress_row.setSpacing(16)
-        
-        progress_label = QLabel(f"材料进度")
-        progress_label.setStyleSheet(f"""
-            QLabel {{
-                font-size: 14px;
-                font-weight: 600;
-                color: {Colors.TEXT_PRIMARY};
-                background: transparent;
-            }}
-        """)
-        progress_row.addWidget(progress_label)
+        progress_row.setSpacing(12)
         
         progress_bar = QProgressBar()
         progress_bar.setMinimum(0)
         progress_bar.setMaximum(100)
         progress_bar.setValue(progress_percent)
         progress_bar.setTextVisible(False)
-        progress_bar.setFixedHeight(10)
+        progress_bar.setFixedHeight(8)
         progress_bar.setStyleSheet(f"""
             QProgressBar {{
                 background-color: {Colors.BG_TERTIARY};
-                border-radius: 5px;
+                border-radius: 4px;
                 border: none;
             }}
             QProgressBar::chunk {{
                 background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
                     stop:0 {Colors.PRIMARY}, stop:1 {Colors.PRIMARY_LIGHT});
-                border-radius: 5px;
+                border-radius: 4px;
             }}
         """)
         progress_row.addWidget(progress_bar, 1)
         
-        progress_text = QLabel(f"{completed}/{total} ({progress_percent}%)")
+        progress_text = QLabel(f"{completed}/{total}")
         progress_text.setStyleSheet(f"""
             QLabel {{
-                font-size: 14px;
-                font-weight: 700;
-                color: {Colors.PRIMARY};
+                font-size: 13px;
+                font-weight: 600;
+                color: {Colors.TEXT_SECONDARY};
                 background: transparent;
             }}
         """)
@@ -452,25 +439,24 @@ class TravelPlanCenter(QWidget):
         layout.addLayout(progress_row)
         
         buttons_row = QHBoxLayout()
-        buttons_row.setSpacing(12)
+        buttons_row.setSpacing(10)
         buttons_row.addStretch()
         
         view_btn = QPushButton("查看详情")
         view_btn.setCursor(QCursor(Qt.PointingHandCursor))
-        view_btn.setMinimumHeight(40)
+        view_btn.setMinimumHeight(36)
         view_btn.setStyleSheet(f"""
             QPushButton {{
                 background-color: {Colors.BG_SECONDARY};
-                color: {Colors.TEXT_SECONDARY};
-                border: 1px solid {Colors.BORDER_LIGHT};
-                border-radius: 10px;
-                padding: 10px 20px;
+                color: {Colors.TEXT_PRIMARY};
+                border: none;
+                border-radius: 8px;
+                padding: 8px 16px;
                 font-weight: 500;
-                font-size: 14px;
+                font-size: 13px;
             }}
             QPushButton:hover {{
                 background-color: {Colors.BG_TERTIARY};
-                border-color: {Colors.BORDER_MEDIUM};
             }}
         """)
         view_btn.clicked.connect(lambda checked, pid=plan["plan_id"]: self.on_plan_clicked(pid))
@@ -478,16 +464,16 @@ class TravelPlanCenter(QWidget):
         
         continue_btn = QPushButton("继续准备 →")
         continue_btn.setCursor(QCursor(Qt.PointingHandCursor))
-        continue_btn.setMinimumHeight(40)
+        continue_btn.setMinimumHeight(36)
         continue_btn.setStyleSheet(f"""
             QPushButton {{
                 background-color: {Colors.PRIMARY};
                 color: {Colors.TEXT_LIGHT};
                 border: none;
-                border-radius: 10px;
-                padding: 10px 20px;
+                border-radius: 8px;
+                padding: 8px 18px;
                 font-weight: 600;
-                font-size: 14px;
+                font-size: 13px;
             }}
             QPushButton:hover {{
                 background-color: {Colors.PRIMARY_LIGHT};
@@ -498,37 +484,40 @@ class TravelPlanCenter(QWidget):
         
         export_btn = QPushButton("导出")
         export_btn.setCursor(QCursor(Qt.PointingHandCursor))
-        export_btn.setMinimumHeight(40)
+        export_btn.setMinimumHeight(36)
         export_btn.setStyleSheet(f"""
             QPushButton {{
                 background-color: {Colors.BG_SECONDARY};
-                color: {Colors.TEXT_SECONDARY};
-                border: 1px solid {Colors.BORDER_LIGHT};
-                border-radius: 10px;
-                padding: 10px 16px;
+                color: {Colors.TEXT_PRIMARY};
+                border: none;
+                border-radius: 8px;
+                padding: 8px 14px;
                 font-weight: 500;
-                font-size: 14px;
+                font-size: 13px;
             }}
             QPushButton:hover {{
                 background-color: {Colors.BG_TERTIARY};
-                border-color: {Colors.BORDER_MEDIUM};
             }}
         """)
         export_btn.clicked.connect(lambda checked, pid=plan["plan_id"]: self.on_export_plan(pid))
         buttons_row.addWidget(export_btn)
         
-        delete_btn = QPushButton("🗑️")
+        delete_btn = QPushButton("删除")
         delete_btn.setCursor(QCursor(Qt.PointingHandCursor))
-        delete_btn.setFixedSize(40, 40)
+        delete_btn.setMinimumHeight(36)
         delete_btn.setStyleSheet(f"""
             QPushButton {{
-                background-color: {Colors.BG_SECONDARY};
-                border: none;
-                border-radius: 10px;
-                font-size: 16px;
+                background-color: transparent;
+                color: {Colors.DANGER};
+                border: 1px solid {Colors.DANGER}30;
+                border-radius: 8px;
+                padding: 8px 14px;
+                font-weight: 500;
+                font-size: 13px;
             }}
             QPushButton:hover {{
-                background-color: {Colors.DANGER}15;
+                background-color: {Colors.DANGER}10;
+                border-color: {Colors.DANGER}50;
             }}
         """)
         delete_btn.clicked.connect(lambda checked, pid=plan["plan_id"]: self.on_delete_plan(pid))
