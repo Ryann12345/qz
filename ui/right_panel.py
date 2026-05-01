@@ -53,9 +53,26 @@ class RightPanel(QWidget):
         self.scroll.setWidget(self.content_widget)
         layout.addWidget(self.scroll)
         
+    def clear_content_layout(self):
+        while self.content_layout.count():
+            item = self.content_layout.takeAt(0)
+            if item.widget():
+                item.widget().setParent(None)
+            elif item.layout():
+                self.clear_sub_layout(item.layout())
+            del item
+    
+    def clear_sub_layout(self, layout):
+        while layout.count():
+            item = layout.takeAt(0)
+            if item.widget():
+                item.widget().setParent(None)
+            elif item.layout():
+                self.clear_sub_layout(item.layout())
+            del item
+        
     def show_placeholder(self):
-        for i in reversed(range(self.content_layout.count())):
-            self.content_layout.itemAt(i).widget().setParent(None)
+        self.clear_content_layout()
         
         placeholder_container = QWidget()
         placeholder_layout = QVBoxLayout(placeholder_container)
@@ -106,9 +123,9 @@ class RightPanel(QWidget):
         self.current_country = country_code
         self.current_visa_type = visa_type_code
         self.is_favorite = is_favorite
+        self.doc_progress = doc_progress
         
-        for i in reversed(range(self.content_layout.count())):
-            self.content_layout.itemAt(i).widget().setParent(None)
+        self.clear_content_layout()
         
         header = self.create_header_section(country_info, visa_info)
         self.content_layout.addWidget(header)
