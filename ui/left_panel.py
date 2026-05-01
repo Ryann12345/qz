@@ -23,6 +23,15 @@ class LeftPanel(QWidget):
         self.current_visa_type = None
         self.setup_ui()
         
+    def clear_layout(self, layout):
+        while layout.count():
+            item = layout.takeAt(0)
+            if item.widget():
+                item.widget().setParent(None)
+            elif item.layout():
+                self.clear_layout(item.layout())
+            del item
+        
     def setup_ui(self):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 20, 20, 20)
@@ -326,8 +335,7 @@ class LeftPanel(QWidget):
         return frame
         
     def populate_countries(self, continent=None, search_text=""):
-        for i in reversed(range(self.country_layout.count())):
-            self.country_layout.itemAt(i).widget().setParent(None)
+        self.clear_layout(self.country_layout)
         
         country_codes = []
         if continent:
@@ -400,8 +408,7 @@ class LeftPanel(QWidget):
         self.country_layout.addStretch()
         
     def populate_visa_types(self, country_code):
-        for i in reversed(range(self.visa_type_layout.count())):
-            self.visa_type_layout.itemAt(i).widget().setParent(None)
+        self.clear_layout(self.visa_type_layout)
         
         country_info = get_country_info(country_code)
         if not country_info:
@@ -473,8 +480,7 @@ class LeftPanel(QWidget):
         self.visa_type_layout.addStretch()
         
     def refresh_favorites(self):
-        for i in reversed(range(self.favorite_layout.count())):
-            self.favorite_layout.itemAt(i).widget().setParent(None)
+        self.clear_layout(self.favorite_layout)
         
         favorites = load_favorites()
         

@@ -9,6 +9,7 @@ from .styles import Colors, get_main_stylesheet
 from .left_panel import LeftPanel
 from .right_panel import RightPanel
 from .travel_plan_dialog import TravelPlanDialog
+from .success_dialog import SuccessDialog
 from data.mock_data import COUNTRIES, get_country_info, get_visa_type_info
 from utils.storage import (
     load_all_data, is_favorite, add_favorite, remove_favorite,
@@ -154,6 +155,15 @@ class MainWindow(QMainWindow):
                 self.status_bar.showMessage(f"已生成旅行计划: {plan_id}")
                 self.update_right_panel()
                 
+                success_dialog = SuccessDialog(
+                    country_info["name"],
+                    visa_info["name"],
+                    travel_info,
+                    checklist,
+                    self
+                )
+                success_dialog.exec_()
+                
     def update_right_panel(self):
         if self.current_country and self.current_visa_type:
             country_info = get_country_info(self.current_country)
@@ -175,6 +185,7 @@ class MainWindow(QMainWindow):
             status = "completed" if is_checked else "pending"
             update_document_progress(self.current_country, self.current_visa_type, doc_id, status)
             self.update_status_bar()
+            self.update_right_panel()
             
     def on_favorite_toggled(self, country_code, visa_type_code, is_favorite_flag):
         if is_favorite_flag:
